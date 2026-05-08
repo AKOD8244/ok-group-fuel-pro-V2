@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b0b0b" />
+  <title>OK GROUP Fuel Pro</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top, #242424 0%, #070707 45%, #000 100%);
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 18px;
+    }
+    .app {
+      width: 100%;
+      max-width: 520px;
+      background: linear-gradient(180deg, #151515, #080808);
+      border: 1px solid #333;
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: 0 25px 70px rgba(0,0,0,0.65);
+    }
+    .brand {
+      text-align: center;
+      margin-bottom: 18px;
+      padding: 16px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #111, #1d1d1d);
+      border: 1px solid #333;
+    }
+    .brand h1 {
+      margin: 0;
+      color: #d4af37;
+      font-size: 34px;
+      letter-spacing: 2px;
+    }
+    .brand p {
+      margin: 6px 0 0;
+      color: #aaa;
+      font-size: 13px;
+      letter-spacing: 1px;
+    }
+    .sub {
+      color: #aaa;
+      font-size: 14px;
+      margin-bottom: 18px;
+      line-height: 1.4;
+      text-align: center;
+    }
+    .card {
+      background: #0d0d0d;
+      border: 1px solid #2c2c2c;
+      border-radius: 24px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .tank {
+      position: relative;
+      height: 130px;
+      border: 3px solid #777;
+      border-radius: 80px;
+      overflow: hidden;
+      background: #111;
+      box-shadow: inset 0 0 24px rgba(255,255,255,0.06);
+    }
+    .fuel {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 0%;
+      width: 100%;
+      background: linear-gradient(180deg, #f2d56b, #d4af37 45%, #8a6d13);
+      transition: height 0.35s ease;
+    }
+    .shine {
+      position: absolute;
+      inset: 12px 20px auto 20px;
+      height: 22px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      filter: blur(1px);
+    }
+    .percent-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: bold;
+      text-shadow: 0 3px 10px #000;
+    }
+    .result { text-align: center; margin-top: 18px; }
+    .liters { color: #d4af37; font-size: 42px; font-weight: bold; line-height: 1; }
+    .small { color: #ccc; margin-top: 8px; font-size: 15px; }
+    label { display: block; color: #bbb; font-size: 13px; margin: 12px 0 8px; }
+    input, select {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid #555;
+      background: #1f1f1f;
+      color: white;
+      font-size: 18px;
+      outline: none;
+    }
+    input[type="number"] { text-align: center; font-size: 22px; }
+    input[type="range"] { padding: 0; margin-top: 18px; accent-color: #d4af37; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      color: #888;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+    button {
+      width: 100%;
+      margin-top: 14px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 16px;
+      background: #d4af37;
+      color: #111;
+      cursor: pointer;
+    }
+    .ghost {
+      background: #1f1f1f;
+      color: #ddd;
+      border: 1px solid #444;
+    }
+    .status {
+      margin-top: 16px;
+      padding: 14px;
+      border-radius: 16px;
+      background: #1b1b1b;
+      border: 1px solid #333;
+      text-align: center;
+      font-weight: bold;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .stat {
+      background: #111;
+      border: 1px solid #303030;
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat .name { color: #888; font-size: 12px; margin-bottom: 6px; }
+    .stat .value { font-size: 18px; font-weight: bold; }
+    .footer {
+      color: #777;
+      text-align: center;
+      font-size: 12px;
+      margin-top: 18px;
+      line-height: 1.4;
+    }
+    .success {
+      color: #7CFF8A;
+      font-size: 13px;
+      text-align: center;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <div class="brand">
+      <h1>OK GROUP</h1>
+      <p>FUEL STATION · TANK CALCULATOR</p>
+    </div>
+
+    <div class="sub" id="tankInfo">Horizontal tank calculator</div>
+
+    <div class="card">
+      <label>Select saved tank</label>
+      <select id="tankSelect" onchange="loadSelectedTank()"></select>
+
+      <div class="grid">
+        <div>
+          <label>Radius (m)</label>
+          <input type="number" id="radiusInput" value="1.25" min="0.01" step="0.01" oninput="updateFromDimensions()" />
+        </div>
+        <div>
+          <label>Length (m)</label>
+          <input type="number" id="lengthInput" value="5" min="0.01" step="0.01" oninput="updateFromDimensions()" />
+        </div>
+      </div>
+
+      <label>Tank name</label>
+      <input type="text" id="tankNameInput" value="Main Tank" />
+
+      <button onclick="saveTank()">Save / Update Tank</button>
+      <button class="ghost" onclick="deleteTank()">Delete Selected Tank</button>
+      <div class="success" id="saveMessage"></div>
+    </div>
+
+    <div class="card">
+      <div class="tank">
+        <div class="fuel" id="fuel"></div>
+        <div class="shine"></div>
+        <div class="percent-center" id="percentText">0%</div>
+      </div>
+
+      <div class="result">
+        <div class="liters" id="litersText">0 L</div>
+        <div class="small" id="heightText">Height: 0 cm</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>Fuel height in centimeters</label>
+      <input type="number" id="heightInput" value="0" min="0" step="1" oninput="syncFromInput()" />
+
+      <input type="range" id="heightSlider" min="0" max="250" value="0" step="1" oninput="syncFromSlider()" />
+      <div class="row">
+        <span>0 cm</span>
+        <span id="halfText">125 cm</span>
+        <span id="maxText">250 cm</span>
+      </div>
+
+      <div class="status" id="statusBox">Tank is empty</div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="name">Remaining</div>
+          <div class="value" id="remainingText">0 L</div>
+        </div>
+        <div class="stat">
+          <div class="name">Empty Space</div>
+          <div class="value" id="emptyText">0 L</div>
+        </div>
+        <div class="stat">
+          <div class="name">Capacity</div>
+          <div class="value" id="capacityText">0 L</div>
+        </div>
+        <div class="stat">
+          <div class="name">Diameter</div>
+          <div class="value" id="diameterText">0 cm</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Works offline after first loading. Add to Home Screen on iPhone/Samsung for app-style use.
+    </div>
+  </div>
+
+  <script>
+    var tanks = [];
+    var currentTankId = null;
+
+    function defaultTanks() {
+      return [
+        { id: "main", name: "Main Tank", radius: 1.25, length: 5 }
+      ];
+    }
+
+    function loadTanks() {
+      var saved = localStorage.getItem("okGroupFuelTanks");
+      tanks = saved ? JSON.parse(saved) : defaultTanks();
+      if (!tanks.length) tanks = defaultTanks();
+      currentTankId = localStorage.getItem("okGroupCurrentTank") || tanks[0].id;
+      renderTankSelect();
+      loadSelectedTank(true);
+    }
+
+    function persistTanks() {
+      localStorage.setItem("okGroupFuelTanks", JSON.stringify(tanks));
+      localStorage.setItem("okGroupCurrentTank", currentTankId);
+    }
+
+    function renderTankSelect() {
+      var select = document.getElementById("tankSelect");
+      select.innerHTML = "";
+      tanks.forEach(function(tank) {
+        var option = document.createElement("option");
+        option.value = tank.id;
+        option.textContent = tank.name + " · R " + tank.radius + " m · L " + tank.length + " m";
+        select.appendChild(option);
+      });
+      select.value = currentTankId;
+    }
+
+    function getCurrentTank() {
+      return tanks.find(function(t) { return t.id === currentTankId; }) || tanks[0];
+    }
+
+    function loadSelectedTank(initial) {
+      var select = document.getElementById("tankSelect");
+      currentTankId = select.value || currentTankId;
+      var tank = getCurrentTank();
+
+      document.getElementById("tankNameInput").value = tank.name;
+      document.getElementById("radiusInput").value = tank.radius;
+      document.getElementById("lengthInput").value = tank.length;
+
+      persistTanks();
+      updateFromDimensions();
+      if (!initial) showMessage("Tank loaded");
+    }
+
+    function saveTank() {
+      var name = document.getElementById("tankNameInput").value.trim() || "Unnamed Tank";
+      var radius = Number(document.getElementById("radiusInput").value);
+      var length = Number(document.getElementById("lengthInput").value);
+
+      if (!radius || !length || radius <= 0 || length <= 0) {
+        showMessage("Enter valid radius and length");
+        return;
+      }
+
+      var existing = getCurrentTank();
+      if (existing) {
+        existing.name = name;
+        existing.radius = radius;
+        existing.length = length;
+      } else {
+        currentTankId = "tank_" + Date.now();
+        tanks.push({ id: currentTankId, name: name, radius: radius, length: length });
+      }
+
+      persistTanks();
+      renderTankSelect();
+      updateFromDimensions();
+      showMessage("Tank saved");
+    }
+
+    function deleteTank() {
+      if (tanks.length <= 1) {
+        showMessage("Keep at least one tank");
+        return;
+      }
+      tanks = tanks.filter(function(t) { return t.id !== currentTankId; });
+      currentTankId = tanks[0].id;
+      persistTanks();
+      renderTankSelect();
+      loadSelectedTank();
+      showMessage("Tank deleted");
+    }
+
+    function showMessage(text) {
+      var msg = document.getElementById("saveMessage");
+      msg.textContent = text;
+      setTimeout(function(){ msg.textContent = ""; }, 1800);
+    }
+
+    function capacityLiters() {
+      var r = Number(document.getElementById("radiusInput").value);
+      var L = Number(document.getElementById("lengthInput").value);
+      return Math.PI * r * r * L * 1000;
+    }
+
+    function maxHeightCm() {
+      var r = Number(document.getElementById("radiusInput").value);
+      return Math.round(2 * r * 100);
+    }
+
+    function litersFromHeight(heightCm) {
+      var r = Number(document.getElementById("radiusInput").value);
+      var L = Number(document.getElementById("lengthInput").value);
+      var h = heightCm / 100;
+      var capacity = capacityLiters();
+
+      if (h <= 0) return 0;
+      if (h >= 2 * r) return capacity;
+
+      var V = L * (
+        r * r * Math.acos((r - h) / r) -
+        (r - h) * Math.sqrt((2 * r * h) - (h * h))
+      );
+
+      return V * 1000;
+    }
+
+    function formatNumber(num) {
+      return Math.round(num).toLocaleString();
+    }
+
+    function updateFromDimensions() {
+      var maxCm = maxHeightCm();
+      var halfCm = Math.round(maxCm / 2);
+
+      document.getElementById("heightInput").max = maxCm;
+      document.getElementById("heightSlider").max = maxCm;
+      document.getElementById("halfText").textContent = halfCm + " cm";
+      document.getElementById("maxText").textContent = maxCm + " cm";
+
+      var tankName = document.getElementById("tankNameInput").value || "Tank";
+      var r = Number(document.getElementById("radiusInput").value);
+      var L = Number(document.getElementById("lengthInput").value);
+
+      document.getElementById("tankInfo").textContent =
+        tankName + " · Radius " + r + " m · Length " + L + " m";
+
+      update(document.getElementById("heightInput").value);
+    }
+
+    function update(heightCm) {
+      var maxCm = maxHeightCm();
+      heightCm = Number(heightCm);
+      if (isNaN(heightCm)) heightCm = 0;
+      if (heightCm < 0) heightCm = 0;
+      if (heightCm > maxCm) heightCm = maxCm;
+
+      document.getElementById("heightInput").value = heightCm;
+      document.getElementById("heightSlider").value = heightCm;
+
+      var capacity = capacityLiters();
+      var liters = litersFromHeight(heightCm);
+      var percent = capacity > 0 ? (liters / capacity) * 100 : 0;
+      var empty = capacity - liters;
+
+      document.getElementById("fuel").style.height = percent + "%";
+      document.getElementById("percentText").innerHTML = percent.toFixed(1) + "%";
+      document.getElementById("litersText").innerHTML = formatNumber(liters) + " L";
+      document.getElementById("heightText").innerHTML = "Height: " + heightCm + " cm";
+      document.getElementById("remainingText").innerHTML = formatNumber(liters) + " L";
+      document.getElementById("emptyText").innerHTML = formatNumber(empty) + " L";
+      document.getElementById("capacityText").innerHTML = formatNumber(capacity) + " L";
+      document.getElementById("diameterText").innerHTML = maxCm + " cm";
+
+      var status = document.getElementById("statusBox");
+      if (percent <= 5) {
+        status.innerHTML = "Critical level";
+        status.style.color = "#ff5c5c";
+      } else if (percent <= 20) {
+        status.innerHTML = "Low fuel level";
+        status.style.color = "#ffb84d";
+      } else if (percent >= 95) {
+        status.innerHTML = "Tank almost full";
+        status.style.color = "#7CFF8A";
+      } else {
+        status.innerHTML = "Normal fuel level";
+        status.style.color = "#d4af37";
+      }
+    }
+
+    function syncFromInput() { update(document.getElementById("heightInput").value); }
+    function syncFromSlider() { update(document.getElementById("heightSlider").value); }
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./sw.js");
+      });
+    }
+
+    loadTanks();
+  </script>
+</body>
+</html>
